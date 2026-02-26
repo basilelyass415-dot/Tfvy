@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>منبه الإشعارات المنبثقة</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #2c3e50; color: white; margin: 0; }
+        .container { background: #34495e; padding: 30px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.3); text-align: center; width: 300px; }
+        #clock { font-size: 2.5rem; font-weight: bold; margin-bottom: 20px; color: #1abc9c; }
+        input[type="time"] { width: 100%; padding: 12px; border-radius: 8px; border: none; font-size: 1.2rem; margin-bottom: 15px; }
+        button { width: 100%; padding: 12px; border-radius: 8px; border: none; font-size: 1rem; cursor: pointer; transition: 0.3s; font-weight: bold; }
+        .btn-set { background: #1abc9c; color: white; }
+        .btn-stop { background: #e74c3c; color: white; display: none; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>منبه النظام</h2>
+    <div id="clock">00:00:00</div>
+    <input type="time" id="alarmTime">
+    <button class="btn-set" onclick="setupAlarm()">تفعيل المنبه</button>
+    <button id="stopBtn" class="btn-stop" onclick="stopAlarm()">إيقاف التنبيه</button>
+</div>
+
+<script>
+    let alarmTime = null;
+    let alarmActivated = false;
+    const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
+    audio.loop = true;
+
+    // 1. طلب إذن الإشعارات من المستخدم عند تحميل الصفحة
+    window.onload = () => {
+        if (Notification.permission !== "granted") {
+            Notification.requestPermission();
+        }
+    };
+
+    function updateClock() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, '0');
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('clock').innerText = `${h}:${m}:${s}`;
+
+        if (alarmTime === `${h}:${m}` && !alarmActivated) {
+            sendNotification();
+            playAlarm();
+            alarmActivated = true; 
+        }
+    }
+
+    function setupAlarm() {
+        const input = document.getElementById('alarmTime').value;
+        if (input) {
+            alarmTime = input;
+            alarmActivated = false;
+            alert("سأقوم بتنبيهك حتى لو كنت خارج المتصفح!");
+        }
+    }
+
+    // 2. دالة إرسال الإشعار للنظام
+    function sendNotification() {
+        if (Notification.permission === "granted") {
+            new Notification("⏰ حان وقت المنبه!", {
+                body: "اضغط هنا لإيقاف الصوت",
+                icon: "https://cdn-icons-png.flaticon.com/512/182/182413.png"
+            });
+        }
+    }
+
+    function playAlarm() {
+        audio.play();
+        document.getElementById('stopBtn').style.display = 'block';
+    }
+
+    function stopAlarm() {
+        audio.pause();
+        alarmTime = null;
+        document.getElementById('stopBtn').style.display = 'none';
+    }
+
+    setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
